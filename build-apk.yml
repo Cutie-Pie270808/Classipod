@@ -1,0 +1,38 @@
+name: Build PinkPod APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master ]
+    paths:
+      - 'lib/**'
+      - 'android/**'
+      - 'pubspec.*'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build-pinkpod:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PinkPod
+        uses: actions/checkout@v6
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build arm64-v8a PinkPod debug APK
+        run: flutter build apk --debug --flavor production -t lib/main.dart
+
+      - name: Upload PinkPod APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: PinkPod-arm64-debug
+          path: build/app/outputs/flutter-apk/app-production-debug.apk
+          archive: false
+          retention-days: 14
